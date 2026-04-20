@@ -209,11 +209,11 @@ class RequestHooksMixin:
     def register_hook(self, event, hook):
         """Properly register a hook."""
 
-        if event not in self.hooks:
-            raise ValueError(f'Unsupported event specified, with event name "{event}"')
-
         if not validate_hook_event(event):
             raise ValueError(f'Unrecognized hook event: "{event}"')
+
+        if event not in self.hooks:
+            self.hooks[event] = []
 
         if isinstance(hook, Callable):
             self.hooks[event].append(hook)

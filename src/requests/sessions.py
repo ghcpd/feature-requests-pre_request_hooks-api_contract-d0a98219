@@ -97,12 +97,12 @@ def merge_hooks(request_hooks, session_hooks, dict_class=OrderedDict):
     rather than just 'response' so that pre_request hooks are also merged.
     """
     if session_hooks is None or all(
-        session_hooks.get(event) == [] for event in HOOKS
+        session_hooks.get(event, []) == [] for event in HOOKS
     ):
         return request_hooks
 
     if request_hooks is None or all(
-        request_hooks.get(event) == [] for event in HOOKS
+        request_hooks.get(event, []) == [] for event in HOOKS
     ):
         return session_hooks
 
