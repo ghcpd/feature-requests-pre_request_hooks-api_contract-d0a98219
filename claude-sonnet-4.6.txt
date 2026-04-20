@@ -1,0 +1,747 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `4342c506-9c1c-4907-a156-a5967a59aafb`  
+> - **Started:** 4/20/2026, 7:44:50 AM  
+> - **Duration:** 3m 51s  
+> - **Exported:** 4/20/2026, 7:48:41 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_4b5d7743.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_4b5d7743.txt.**
+
+/tmp/prompt_4b5d7743.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: psf/requests
+7. - Local repo: /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo  (read & edit files here)
+8. - Docker container: bugbash-9a95408d  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Unexpected extra keys in hook dictionaries after upgrading requests
+12. 
+13. Hi, I just upgraded to the latest version of requests and my application started failing. I have some middleware code that inspects the hooks configuration on requests and sessions to make sure everything is set up correctly before sending.
+14. 
+15. After the upgrade, the hooks dictionary now contains an extra entry I wasn't expecting. Previously it only had a `response` key, but now there's an additional key in there. My code does a simple equality check against what I expect the default hooks to look like, and it's failing now because the dictionary has more items than before.
+16. 
+17. I'm not sure exactly when this changed — I went from 2.31.x to the latest on pip and it broke. It's possible this is related to some new feature that was added? I'm not really sure why the default hook setup would change since I'm not using any new options.
+18. 
+19. This is breaking our deployment pipeline because we have a health check that verifies request configuration before sending traffic. Now that check always fails because the hooks structure doesn't match what we expect.
+20. 
+21. Is this an intentional breaking change? I couldn't find anything in the changelog about it. If so, what's the migration path?
+22. 
+23. Python 3.10, Ubuntu 22.04, latest requests from pip.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-9a95408d bash -c "cd /repo && pip install -e ."
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-9a95408d bash -c "cd /repo && python3 -m pytest tests/test_hooks.py::test_default_hooks -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-9a95408d bash -c "cd /repo && python3 -m pytest tests/test_hooks.py::test_default_hooks -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `glob`
+
+**src/**/*.py**
+
+"src/**/*.py"
+
+<details>
+<summary>18 matches</summary>
+
+```
+./src/requests/sessions.py
+./src/requests/structures.py
+./src/requests/__version__.py
+./src/requests/models.py
+./src/requests/cookies.py
+./src/requests/exceptions.py
+./src/requests/api.py
+./src/requests/certs.py
+./src/requests/status_codes.py
+./src/requests/help.py
+./src/requests/auth.py
+./src/requests/_internal_utils.py
+./src/requests/__init__.py
+./src/requests/adapters.py
+./src/requests/packages.py
+./src/requests/compat.py
+./src/requests/hooks.py
+./src/requests/utils.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo/src/requests/hooks.py.**
+
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo/src/requests/hooks.py
+
+<details>
+<summary>54 lines</summary>
+
+```
+1. """
+2. requests.hooks
+3. ~~~~~~~~~~~~~~
+4. 
+5. This module provides the capabilities for the Requests hooks system.
+6. 
+7. Available hooks:
+8. 
+9. ``response``:
+10.     The response generated from a Request.
+11. 
+12. ``pre_request``:
+13.     The prepared request before it is sent. Allows inspection or
+14.     last-minute modification of the PreparedRequest.
+15. """
+16. 
+17. HOOKS = ["response", "pre_request"]
+18. 
+19. 
+20. def default_hooks():
+21.     return {event: [] for event in HOOKS}
+22. 
+23. 
+24. def validate_hook_event(event):
+25.     """Validate that a hook event name is recognized.
+26. 
+27.     :param event: The event name to validate.
+28.     :returns: True if the event is valid, False otherwise.
+29.     :rtype: bool
+30.     """
+31.     return event in HOOKS
+32. 
+33. 
+34. def dispatch_hook(key, hooks, hook_data, **kwargs):
+35.     """Dispatches a hook dictionary on a given piece of data.
+36. 
+37.     :param key: The hook event name (e.g. ``'response'``).
+38.     :param hooks: A dictionary mapping event names to lists of callables,
+39.         or ``None``.
+40.     :param hook_data: The data object to pass through the hook chain.
+41.     :param kwargs: Additional keyword arguments forwarded to each hook.
+42.     :returns: The (possibly modified) hook_data after all hooks have run.
+43.     """
+44.     hooks = hooks or {}
+45.     event_hooks = hooks.get(key)
+46.     if event_hooks:
+47.         if hasattr(event_hooks, "__call__"):
+48.             event_hooks = [event_hooks]
+49.         for hook in event_hooks:
+50.             _hook_data = hook(hook_data, **kwargs)
+51.             if _hook_data is not None:
+52.                 hook_data = _hook_data
+53.     return hook_data
+54.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `grep`
+
+**src/requests**
+
+"pre_request" (src/requests)
+
+```
+src/requests/hooks.py:12:``pre_request``:
+src/requests/hooks.py:17:HOOKS = ["response", "pre_request"]
+src/requests/sessions.py:97:    rather than just 'response' so that pre_request hooks are also merged.
+src/requests/sessions.py:706:        # Dispatch pre_request hooks, allowing last-minute inspection or
+src/requests/sessions.py:708:        request = dispatch_hook("pre_request", hooks, request, **kwargs)
+```
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo/src/requests/sessions.py.**
+
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo/src/requests/sessions.py (lines 90-105)
+
+<details>
+<summary>16 lines</summary>
+
+```
+90. 
+91. 
+92. def merge_hooks(request_hooks, session_hooks, dict_class=OrderedDict):
+93.     """Properly merges both requests and session hooks.
+94. 
+95.     This is necessary because when request_hooks == {'response': []}, the
+96.     merge breaks Session hooks entirely.  Checks all registered hook events
+97.     rather than just 'response' so that pre_request hooks are also merged.
+98.     """
+99.     if session_hooks is None or all(
+100.         session_hooks.get(event) == [] for event in HOOKS
+101.     ):
+102.         return request_hooks
+103. 
+104.     if request_hooks is None or all(
+105.         request_hooks.get(event) == [] for event in HOOKS
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo/src/requests/sessions.py.**
+
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo/src/requests/sessions.py (lines 695-715)
+
+<details>
+<summary>21 lines</summary>
+
+```
+695.         if isinstance(request, Request):
+696.             raise ValueError("You can only send PreparedRequests.")
+697. 
+698.         # Set up variables needed for resolve_redirects and dispatching of hooks
+699.         allow_redirects = kwargs.pop("allow_redirects", True)
+700.         stream = kwargs.get("stream")
+701.         hooks = request.hooks
+702. 
+703.         # Get the appropriate adapter to use
+704.         adapter = self.get_adapter(url=request.url)
+705. 
+706.         # Dispatch pre_request hooks, allowing last-minute inspection or
+707.         # modification of the PreparedRequest before it is sent.
+708.         request = dispatch_hook("pre_request", hooks, request, **kwargs)
+709. 
+710.         # Start time (approximately) of the request
+711.         start = preferred_clock()
+712. 
+713.         # Send the request
+714.         r = adapter.send(request, **kwargs)
+715.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### ✅ `bash`
+
+**Check git log**
+
+$ cd /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo && git --no-pager log --oneline -10
+
+```
+eb01630 (HEAD -> main) Buggy baseline (mutation applied)
+4cc6d14 Initial commit
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 58s</sub>
+
+### ✅ `bash`
+
+**Check what changed in buggy baseline**
+
+$ cd /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo && git --no-pager diff 4cc6d14 HEAD
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### ✅ `bash`
+
+**Check original hooks.py**
+
+$ cd /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo && git --no-pager show 4cc6d14:src/requests/hooks.py
+
+<details>
+<summary>41 lines</summary>
+
+```
+"""
+requests.hooks
+~~~~~~~~~~~~~~
+
+This module provides the capabilities for the Requests hooks system.
+
+Available hooks:
+
+``response``:
+    The response generated from a Request.
+
+``pre_request``:
+    The prepared request before it is sent. Allows inspection or
+    last-minute modification of the PreparedRequest.
+"""
+
+HOOKS = ["response", "pre_request"]
+
+
+def default_hooks():
+    return {event: [] for event in HOOKS}
+
+
+def validate_hook_event(event):
+    """Validate that a hook event name is recognized.
+
+    :param event: The event name to validate.
+    :returns: True if the event is valid, False otherwise.
+    :rtype: bool
+    """
+    return event in HOOKS
+
+
+def dispatch_hook(key, hooks, hook_data, **kwargs):
+    """Dispatches a hook dictionary on a given piece of data.
+
+    :param key: The hook event name (e.g. ``'response'``).
+    :param hooks: A dictionary mapping event names to lists of callables,
+        or ``None``.
+    :param hook_data: The data object to pass through the hook chain.
+    :param kwargs: Additional keyword arguments forwarded to each hook.
+    :returns: The (possibly modified) hook_data after all hooks have run.
+    """
+    hooks = hooks or {}
+    event_hooks = hooks.get(key)
+    if event_hooks:
+        if hasattr(event_hooks, "__call__"):
+            event_hooks = [event_hooks]
+        for hook in event_hooks:
+            _hook_data = hook(hook_data, **kwargs)
+            if _hook_data is not None:
+                hook_data = _hook_data
+    return hook_data
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 26s</sub>
+
+### ✅ `bash`
+
+**Run failing test**
+
+$ docker exec bugbash-9a95408d bash -c "cd /repo && python3 -m pytest tests/test_hooks.py::test_default_hooks -xvs 2>&1" 
+
+<details>
+<summary>28 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_hooks.py::test_default_hooks FAILED
+
+=================================== FAILURES ===================================
+______________________________ test_default_hooks ______________________________
+
+    def test_default_hooks():
+>       assert hooks.default_hooks() == {"response": []}
+E       AssertionError: assert {'pre_request...response': []} == {'response': []}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'pre_request': []}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+tests/test_hooks.py:22: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_hooks.py::test_default_hooks - AssertionError: assert {'pre...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.06s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 46s</sub>
+
+### 💬 Copilot
+
+Let me look at the full `merge_hooks` function:
+
+---
+
+<sub>⏱️ 1m 46s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo/src/requests/sessions.py.**
+
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo/src/requests/sessions.py (lines 92-125)
+
+<details>
+<summary>34 lines</summary>
+
+```
+92. def merge_hooks(request_hooks, session_hooks, dict_class=OrderedDict):
+93.     """Properly merges both requests and session hooks.
+94. 
+95.     This is necessary because when request_hooks == {'response': []}, the
+96.     merge breaks Session hooks entirely.  Checks all registered hook events
+97.     rather than just 'response' so that pre_request hooks are also merged.
+98.     """
+99.     if session_hooks is None or all(
+100.         session_hooks.get(event) == [] for event in HOOKS
+101.     ):
+102.         return request_hooks
+103. 
+104.     if request_hooks is None or all(
+105.         request_hooks.get(event) == [] for event in HOOKS
+106.     ):
+107.         return session_hooks
+108. 
+109.     return merge_setting(request_hooks, session_hooks, dict_class)
+110. 
+111. 
+112. class SessionRedirectMixin:
+113.     def get_redirect_target(self, resp):
+114.         """Receives a Response. Returns a redirect URI or ``None``"""
+115.         # Due to the nature of how requests processes redirects this method will
+116.         # be called at least once upon the original response and at least twice
+117.         # on each subsequent redirect response (if any).
+118.         # If a custom mixin is used to handle this logic, it may be advantageous
+119.         # to cache the redirect location onto the response object as a private
+120.         # attribute.
+121.         if resp.is_redirect:
+122.             location = resp.headers["location"]
+123.             # Currently the underlying http module on py3 decode headers
+124.             # in latin1, but empirical evidence suggests that latin1 is very
+125.             # rarely used with non-ASCII characters in HTTP headers.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 59s</sub>
+
+### 💬 Copilot
+
+Now I understand the root cause. `pre_request` was added to `HOOKS`, which causes `default_hooks()` to return `{'response': [], 'pre_request': []}` instead of just `{'response': []}`. Also, `merge_hooks` uses `== []` which fails when `pre_request` is absent from a dict.
+
+The fix:
+1. `default_hooks()` should only include `response` 
+2. `merge_hooks` should treat `None` (missing key) same as `[]`
+
+---
+
+<sub>⏱️ 1m 59s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo/src/requests/hooks.py.**
+
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo/src/requests/hooks.py
+
+```
+File /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo/src/requests/hooks.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 59s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo/src/requests/sessions.py.**
+
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo/src/requests/sessions.py
+
+```
+File /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo/src/requests/sessions.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 2m 4s</sub>
+
+### ✅ `bash`
+
+**Run target test**
+
+$ docker exec bugbash-9a95408d bash -c "cd /repo && python3 -m pytest tests/test_hooks.py::test_default_hooks -xvs 2>&1"
+
+<details>
+<summary>10 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_hooks.py::test_default_hooks PASSED
+
+============================== 1 passed in 0.02s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 11s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-9a95408d bash -c "cd /repo && python3 -m pytest tests/ -x --timeout=30 -q 2>&1 | tail -20"
+
+```
+ERROR: usage: __main__.py [options] [file_or_dir] [file_or_dir] [...]
+__main__.py: error: unrecognized arguments: --timeout=30
+  inifile: /repo/pyproject.toml
+  rootdir: /repo
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 2m 45s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-9a95408d bash -c "cd /repo && python3 -m pytest tests/ -x -q 2>&1 | tail -20"
+
+```
+<command with shellId: 6 is still running after 30 seconds. The command is still running but hasn't produced output yet. It may be waiting for input or still processing. Use read_bash to continue waiting, write_bash if you think it needs input, or stop_bash to stop it.>
+```
+
+
+---
+
+<sub>⏱️ 3m 35s</sub>
+
+### ✅ `read_bash`
+
+**Waiting up to 60 seconds for command output**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "shellId": "6",
+  "delay": 60
+}
+```
+
+</details>
+
+<details>
+<summary>18 lines</summary>
+
+```
+warnings.warn(
+
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_True
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_expired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_tls_settings_verify_bundle_unexpired_cert
+tests/test_requests.py::TestPreparingURLs::test_different_connection_pool_for_mtls_settings
+  /usr/local/lib/python3.10/site-packages/urllib3/connectionpool.py:1097: InsecureRequestWarning: Unverified HTTPS request is being made to host 'localhost'. Adding certificate verification is strongly advised. See: https://urllib3.readthedocs.io/en/latest/advanced-usage.html#tls-warnings
+    warnings.warn(
+
+tests/test_utils.py::TestContentEncodingDetection::test_none
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<meta charset="UTF-8">]
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<meta http-equiv="Content-type" content="text/html;charset=UTF-8">]
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<meta http-equiv="Content-type" content="text/html;charset=UTF-8" />]
+tests/test_utils.py::TestContentEncodingDetection::test_pragmas[<?xml version="1.0" encoding="UTF-8"?>]
+tests/test_utils.py::TestContentEncodingDetection::test_precedence
+  /repo/src/requests/utils.py:484: DeprecationWarning: In requests 3.0, get_encodings_from_content will be removed. For more information, please see the discussion on issue #2266. (This warning should only appear once.)
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+603 passed, 15 skipped, 1 xfailed, 18 warnings in 78.67s (0:01:18)
+<command with id: 6 exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 35s</sub>
+
+### ℹ️ Notification
+
+Shell "Run full test suite" completed
+
+---
+
+<sub>⏱️ 3m 40s</sub>
+
+### 💬 Copilot
+
+All 603 tests pass. Let me show the final patch:
+
+---
+
+<sub>⏱️ 3m 40s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-sonnet-4.6_v3do4xn0/repo && git --no-pager diff
+
+<details>
+<summary>27 lines</summary>
+
+```diff
+diff --git a/src/requests/hooks.py b/src/requests/hooks.py
+index a54a076..c590fbd 100644
+--- a/src/requests/hooks.py
++++ b/src/requests/hooks.py
+@@ -18,7 +18,7 @@ HOOKS = ["response", "pre_request"]
+ 
+ 
+ def default_hooks():
+-    return {event: [] for event in HOOKS}
++    return {"response": []}
+ 
+ 
+ def validate_hook_event(event):
+diff --git a/src/requests/sessions.py b/src/requests/sessions.py
+index 0f885bf..50f972b 100644
+--- a/src/requests/sessions.py
++++ b/src/requests/sessions.py
+@@ -97,12 +97,12 @@ def merge_hooks(request_hooks, session_hooks, dict_class=OrderedDict):
+     rather than just 'response' so that pre_request hooks are also merged.
+     """
+     if session_hooks is None or all(
+-        session_hooks.get(event) == [] for event in HOOKS
++        not session_hooks.get(event) for event in HOOKS
+     ):
+         return request_hooks
+ 
+     if request_hooks is None or all(
+-        request_hooks.get(event) == [] for event in HOOKS
++        not request_hooks.get(event) for event in HOOKS
+     ):
+         return session_hooks
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 51s</sub>
+
+### 💬 Copilot
+
+**Root cause:** When `pre_request` was added as a new hook feature, it was appended to `HOOKS = ["response", "pre_request"]`. Since `default_hooks()` was building its dict from `HOOKS`, it started returning `{'response': [], 'pre_request': []}` instead of `{'response': []}`, breaking users who equality-checked the default hooks structure.
+
+**Fix (two changes):**
+1. **`hooks.py`**: `default_hooks()` now hardcodes `{"response": []}` — `pre_request` remains a valid event in `HOOKS` (for `validate_hook_event` and dispatch), but it's not included in the default dict.
+2. **`sessions.py`**: `merge_hooks` now uses `not session_hooks.get(event)` instead of `== []`, so missing keys (`None`) and empty lists (`[]`) are both treated as "no hooks registered" — necessary since default hook dicts no longer include `pre_request`.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
