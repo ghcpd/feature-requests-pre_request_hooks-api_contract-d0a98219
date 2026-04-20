@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: psf/requests
+- Local repo: /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-opus-4.6_tr7f3swg/repo  (read & edit files here)
+- Docker container: bugbash-c63127c9  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Unexpected extra keys in hook dictionaries after upgrading requests
+
+Hi, I just upgraded to the latest version of requests and my application started failing. I have some middleware code that inspects the hooks configuration on requests and sessions to make sure everything is set up correctly before sending.
+
+After the upgrade, the hooks dictionary now contains an extra entry I wasn't expecting. Previously it only had a `response` key, but now there's an additional key in there. My code does a simple equality check against what I expect the default hooks to look like, and it's failing now because the dictionary has more items than before.
+
+I'm not sure exactly when this changed — I went from 2.31.x to the latest on pip and it broke. It's possible this is related to some new feature that was added? I'm not really sure why the default hook setup would change since I'm not using any new options.
+
+This is breaking our deployment pipeline because we have a health check that verifies request configuration before sending traffic. Now that check always fails because the hooks structure doesn't match what we expect.
+
+Is this an intentional breaking change? I couldn't find anything in the changelog about it. If so, what's the migration path?
+
+Python 3.10, Ubuntu 22.04, latest requests from pip.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-c63127c9 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-opus-4.6_tr7f3swg/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-c63127c9 bash -c "cd /repo && python3 -m pytest tests/test_hooks.py::test_default_hooks -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-opus-4.6_tr7f3swg/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-opus-4.6_tr7f3swg/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-c63127c9 bash -c "cd /repo && python3 -m pytest tests/test_hooks.py::test_default_hooks -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_claude-opus-4.6_tr7f3swg/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.

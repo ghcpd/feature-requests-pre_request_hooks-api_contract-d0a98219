@@ -93,8 +93,7 @@ def merge_hooks(request_hooks, session_hooks, dict_class=OrderedDict):
     """Properly merges both requests and session hooks.
 
     This is necessary because when request_hooks == {'response': []}, the
-    merge breaks Session hooks entirely.  Checks all registered hook events
-    rather than just 'response' so that pre_request hooks are also merged.
+    merge breaks Session hooks entirely.
     """
     if session_hooks is None or all(
         session_hooks.get(event) == [] for event in HOOKS
