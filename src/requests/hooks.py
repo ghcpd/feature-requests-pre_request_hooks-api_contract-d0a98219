@@ -18,7 +18,7 @@ HOOKS = ["response", "pre_request"]
 
 
 def default_hooks():
-    return {event: [] for event in HOOKS}
+    return {"response": []}
 
 
 def validate_hook_event(event):
