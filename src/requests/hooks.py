@@ -8,13 +8,9 @@ Available hooks:
 
 ``response``:
     The response generated from a Request.
-
-``pre_request``:
-    The prepared request before it is sent. Allows inspection or
-    last-minute modification of the PreparedRequest.
 """
 
-HOOKS = ["response", "pre_request"]
+HOOKS = ["response"]
 
 
 def default_hooks():
