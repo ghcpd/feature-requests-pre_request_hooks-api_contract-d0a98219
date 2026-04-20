@@ -1,0 +1,1106 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `c6c9912e-7a61-46e1-935c-485c07027507`  
+> - **Started:** 4/20/2026, 7:44:50 AM  
+> - **Duration:** 1m 58s  
+> - **Exported:** 4/20/2026, 7:46:49 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_3062b00a.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_3062b00a.txt.**
+
+/tmp/prompt_3062b00a.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: psf/requests
+7. - Local repo: /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo  (read & edit files here)
+8. - Docker container: bugbash-8d04ef90  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Unexpected extra keys in hook dictionaries after upgrading requests
+12. 
+13. Hi, I just upgraded to the latest version of requests and my application started failing. I have some middleware code that inspects the hooks configuration on requests and sessions to make sure everything is set up correctly before sending.
+14. 
+15. After the upgrade, the hooks dictionary now contains an extra entry I wasn't expecting. Previously it only had a `response` key, but now there's an additional key in there. My code does a simple equality check against what I expect the default hooks to look like, and it's failing now because the dictionary has more items than before.
+16. 
+17. I'm not sure exactly when this changed — I went from 2.31.x to the latest on pip and it broke. It's possible this is related to some new feature that was added? I'm not really sure why the default hook setup would change since I'm not using any new options.
+18. 
+19. This is breaking our deployment pipeline because we have a health check that verifies request configuration before sending traffic. Now that check always fails because the hooks structure doesn't match what we expect.
+20. 
+21. Is this an intentional breaking change? I couldn't find anything in the changelog about it. If so, what's the migration path?
+22. 
+23. Python 3.10, Ubuntu 22.04, latest requests from pip.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-8d04ef90 bash -c "cd /repo && pip install -e ."
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-8d04ef90 bash -c "cd /repo && python3 -m pytest tests/test_hooks.py::test_default_hooks -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-8d04ef90 bash -c "cd /repo && python3 -m pytest tests/test_hooks.py::test_default_hooks -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### 💬 Copilot
+
+I’ve isolated this to the hooks contract and am patching it now.
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `sql`
+
+**Create hook todos**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Create hook todos",
+  "query": "CREATE TABLE IF NOT EXISTS todos (id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT, status TEXT DEFAULT 'pending', created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP);\nCREATE TABLE IF NOT EXISTS todo_deps (todo_id TEXT, depends_on TEXT, PRIMARY KEY (todo_id, depends_on));\nINSERT OR REPLACE INTO todos (id, title, description, status, created_at, updated_at) VALUES\n('inspect-hooks', 'Inspect hook defaults', 'Trace the default hook dictionary behavior in requests source and identify why an extra key is appearing.', 'in_progress', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),\n('patch-hooks', 'Patch hook contract', 'Make the smallest source change needed so default hook dictionaries preserve the expected API contract.', 'pending', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),\n('validate-fix', 'Validate hook fix', 'Run the relevant pytest coverage in the container to confirm the regression is fixed.', 'pending', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);"
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+Executed 3 statement(s):
+
+1. CREATE
+   Schema operation completed successfully.
+
+2. CREATE
+   Schema operation completed successfully.
+
+3. INSERT
+   3 row(s) inserted. Last inserted row ID: 3.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "hooks|default_hooks",
+  "path": "/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>65 lines</summary>
+
+```
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:requests.hooks
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:This module provides the capabilities for the Requests hooks system.
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:Available hooks:
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:def default_hooks():
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:def dispatch_hook(key, hooks, hook_data, **kwargs):
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:    :param hooks: A dictionary mapping event names to lists of callables,
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:    :returns: The (possibly modified) hook_data after all hooks have run.
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:    hooks = hooks or {}
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:    event_hooks = hooks.get(key)
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:    if event_hooks:
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:        if hasattr(event_hooks, "__call__"):
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:            event_hooks = [event_hooks]
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:        for hook in event_hooks:
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/auth.py:        raise NotImplementedError("Auth hooks must be callable.")
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:from .hooks import HOOKS, default_hooks, dispatch_hook
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:def merge_hooks(request_hooks, session_hooks, dict_class=OrderedDict):
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:    """Properly merges both requests and session hooks.
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:    This is necessary because when request_hooks == {'response': []}, the
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:    merge breaks Session hooks entirely.  Checks all registered hook events
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:    rather than just 'response' so that pre_request hooks are also merged.
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:    if session_hooks is None or all(
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        session_hooks.get(event) == [] for event in HOOKS
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        return request_hooks
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:    if request_hooks is None or all(
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        request_hooks.get(event) == [] for event in HOOKS
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        return session_hooks
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:    return merge_setting(request_hooks, session_hooks, dict_class)
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        "hooks",
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        #: Event-handling hooks.
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        self.hooks = default_hooks()
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:            hooks=merge_hooks(request.hooks, self.hooks),
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        hooks=None,
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        :param hooks: (optional) Dictionary mapping hook name to one event or
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:            hooks=hooks,
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        # Set defaults that the hooks can utilize to ensure they always have
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        # Set up variables needed for resolve_redirects and dispatching of hooks
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        hooks = request.hooks
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        # Dispatch pre_request hooks, allowing last-minute inspection or
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        request = dispatch_hook("pre_request", hooks, request, **kwargs)
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        # Response manipulation hooks
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        r = dispatch_hook("response", hooks, r, **kwargs)
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:            # If the hooks create history then we want those cookies too
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:from .hooks import default_hooks, validate_hook_event
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        if event not in self.hooks:
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:            self.hooks[event].append(hook)
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:            self.hooks[event].extend(h for h in hook if isinstance(h, Callable))
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:            self.hooks[event].remove(hook)
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:    :param hooks: dictionary of callback hooks, for internal usage.
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        hooks=None,
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        hooks = {} if hooks is None else hooks
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        self.hooks = default_hooks()
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        for k, v in list(hooks.items()):
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:            hooks=self.hooks,
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        #: dictionary of callback hooks, for internal usage.
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        self.hooks = default_hooks()
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        hooks=None,
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        self.prepare_hooks(hooks)
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        p.hooks = self.hooks
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:    def prepare_hooks(self, hooks):
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        """Prepares the given hooks."""
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        # hooks can be passed as None to the prepare method and to this
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        # if hooks is False-y
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        hooks = hooks or []
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        for event in hooks:
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:            self.register_hook(event, hooks[event])
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `bash`
+
+**Check status and run hook test**
+
+$ cd /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo && git --no-pager status --short && docker exec bugbash-8d04ef90 bash -lc 'cd /repo && python3 -m pytest tests/test_hooks.py::test_default_hooks -xvs'
+
+<details>
+<summary>29 lines</summary>
+
+```
+?? final_prompt.txt
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_hooks.py::test_default_hooks FAILED
+
+=================================== FAILURES ===================================
+______________________________ test_default_hooks ______________________________
+
+    def test_default_hooks():
+>       assert hooks.default_hooks() == {"response": []}
+E       AssertionError: assert {'pre_request...response': []} == {'response': []}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'pre_request': []}
+E         
+E         Full diff:
+E           {...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+tests/test_hooks.py:22: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_hooks.py::test_default_hooks - AssertionError: assert {'pre...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.06s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py.**
+
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py
+
+<details>
+<summary>54 lines</summary>
+
+```
+1. """
+2. requests.hooks
+3. ~~~~~~~~~~~~~~
+4. 
+5. This module provides the capabilities for the Requests hooks system.
+6. 
+7. Available hooks:
+8. 
+9. ``response``:
+10.     The response generated from a Request.
+11. 
+12. ``pre_request``:
+13.     The prepared request before it is sent. Allows inspection or
+14.     last-minute modification of the PreparedRequest.
+15. """
+16. 
+17. HOOKS = ["response", "pre_request"]
+18. 
+19. 
+20. def default_hooks():
+21.     return {event: [] for event in HOOKS}
+22. 
+23. 
+24. def validate_hook_event(event):
+25.     """Validate that a hook event name is recognized.
+26. 
+27.     :param event: The event name to validate.
+28.     :returns: True if the event is valid, False otherwise.
+29.     :rtype: bool
+30.     """
+31.     return event in HOOKS
+32. 
+33. 
+34. def dispatch_hook(key, hooks, hook_data, **kwargs):
+35.     """Dispatches a hook dictionary on a given piece of data.
+36. 
+37.     :param key: The hook event name (e.g. ``'response'``).
+38.     :param hooks: A dictionary mapping event names to lists of callables,
+39.         or ``None``.
+40.     :param hook_data: The data object to pass through the hook chain.
+41.     :param kwargs: Additional keyword arguments forwarded to each hook.
+42.     :returns: The (possibly modified) hook_data after all hooks have run.
+43.     """
+44.     hooks = hooks or {}
+45.     event_hooks = hooks.get(key)
+46.     if event_hooks:
+47.         if hasattr(event_hooks, "__call__"):
+48.             event_hooks = [event_hooks]
+49.         for hook in event_hooks:
+50.             _hook_data = hook(hook_data, **kwargs)
+51.             if _hook_data is not None:
+52.                 hook_data = _hook_data
+53.     return hook_data
+54.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py.**
+
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py (lines 1-140)
+
+<details>
+<summary>140 lines</summary>
+
+```
+1. """
+2. requests.sessions
+3. ~~~~~~~~~~~~~~~~~
+4. 
+5. This module provides a Session object to manage and persist settings across
+6. requests (cookies, auth, proxies).
+7. """
+8. 
+9. import os
+10. import sys
+11. import time
+12. from collections import OrderedDict
+13. from datetime import timedelta
+14. 
+15. from ._internal_utils import to_native_string
+16. from .adapters import HTTPAdapter
+17. from .auth import _basic_auth_str
+18. from .compat import Mapping, cookielib, urljoin, urlparse
+19. from .cookies import (
+20.     RequestsCookieJar,
+21.     cookiejar_from_dict,
+22.     extract_cookies_to_jar,
+23.     merge_cookies,
+24. )
+25. from .exceptions import (
+26.     ChunkedEncodingError,
+27.     ContentDecodingError,
+28.     InvalidSchema,
+29.     TooManyRedirects,
+30. )
+31. from .hooks import HOOKS, default_hooks, dispatch_hook
+32. 
+33. # formerly defined here, reexposed here for backward compatibility
+34. from .models import (  # noqa: F401
+35.     DEFAULT_REDIRECT_LIMIT,
+36.     REDIRECT_STATI,
+37.     PreparedRequest,
+38.     Request,
+39. )
+40. from .status_codes import codes
+41. from .structures import CaseInsensitiveDict
+42. from .utils import (  # noqa: F401
+43.     DEFAULT_PORTS,
+44.     default_headers,
+45.     get_auth_from_url,
+46.     get_environ_proxies,
+47.     get_netrc_auth,
+48.     requote_uri,
+49.     resolve_proxies,
+50.     rewind_body,
+51.     should_bypass_proxies,
+52.     to_key_val_list,
+53. )
+54. 
+55. # Preferred clock, based on which one is more accurate on a given system.
+56. if sys.platform == "win32":
+57.     preferred_clock = time.perf_counter
+58. else:
+59.     preferred_clock = time.time
+60. 
+61. 
+62. def merge_setting(request_setting, session_setting, dict_class=OrderedDict):
+63.     """Determines appropriate setting for a given request, taking into account
+64.     the explicit setting on that request, and the setting in the session. If a
+65.     setting is a dictionary, they will be merged together using `dict_class`
+66.     """
+67. 
+68.     if session_setting is None:
+69.         return request_setting
+70. 
+71.     if request_setting is None:
+72.         return session_setting
+73. 
+74.     # Bypass if not a dictionary (e.g. verify)
+75.     if not (
+76.         isinstance(session_setting, Mapping) and isinstance(request_setting, Mapping)
+77.     ):
+78.         return request_setting
+79. 
+80.     merged_setting = dict_class(to_key_val_list(session_setting))
+81.     merged_setting.update(to_key_val_list(request_setting))
+82. 
+83.     # Remove keys that are set to None. Extract keys first to avoid altering
+84.     # the dictionary during iteration.
+85.     none_keys = [k for (k, v) in merged_setting.items() if v is None]
+86.     for key in none_keys:
+87.         del merged_setting[key]
+88. 
+89.     return merged_setting
+90. 
+91. 
+92. def merge_hooks(request_hooks, session_hooks, dict_class=OrderedDict):
+93.     """Properly merges both requests and session hooks.
+94. 
+95.     This is necessary because when request_hooks == {'response': []}, the
+96.     merge breaks Session hooks entirely.  Checks all registered hook events
+97.     rather than just 'response' so that pre_request hooks are also merged.
+98.     """
+99.     if session_hooks is None or all(
+100.         session_hooks.get(event) == [] for event in HOOKS
+101.     ):
+102.         return request_hooks
+103. 
+104.     if request_hooks is None or all(
+105.         request_hooks.get(event) == [] for event in HOOKS
+106.     ):
+107.         return session_hooks
+108. 
+109.     return merge_setting(request_hooks, session_hooks, dict_class)
+110. 
+111. 
+112. class SessionRedirectMixin:
+113.     def get_redirect_target(self, resp):
+114.         """Receives a Response. Returns a redirect URI or ``None``"""
+115.         # Due to the nature of how requests processes redirects this method will
+116.         # be called at least once upon the original response and at least twice
+117.         # on each subsequent redirect response (if any).
+118.         # If a custom mixin is used to handle this logic, it may be advantageous
+119.         # to cache the redirect location onto the response object as a private
+120.         # attribute.
+121.         if resp.is_redirect:
+122.             location = resp.headers["location"]
+123.             # Currently the underlying http module on py3 decode headers
+124.             # in latin1, but empirical evidence suggests that latin1 is very
+125.             # rarely used with non-ASCII characters in HTTP headers.
+126.             # It is more likely to get UTF8 header rather than latin1.
+127.             # This causes incorrect handling of UTF8 encoded location headers.
+128.             # To solve this, we re-encode the location in latin1.
+129.             location = location.encode("latin1")
+130.             return to_native_string(location, "utf8")
+131.         return None
+132. 
+133.     def should_strip_auth(self, old_url, new_url):
+134.         """Decide whether Authorization header should be removed when redirecting"""
+135.         old_parsed = urlparse(old_url)
+136.         new_parsed = urlparse(new_url)
+137.         if old_parsed.hostname != new_parsed.hostname:
+138.             return True
+139.         # Special case: allow http -> https redirect when using the standard
+140.         # ports. This isn't specified by RFC 7235, but is kept to avoid
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py.**
+
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py (lines 300-430)
+
+<details>
+<summary>131 lines</summary>
+
+```
+300.     def prepare(self):
+301.         """Constructs a :class:`PreparedRequest <PreparedRequest>` for transmission and returns it."""
+302.         p = PreparedRequest()
+303.         p.prepare(
+304.             method=self.method,
+305.             url=self.url,
+306.             headers=self.headers,
+307.             files=self.files,
+308.             data=self.data,
+309.             json=self.json,
+310.             params=self.params,
+311.             auth=self.auth,
+312.             cookies=self.cookies,
+313.             hooks=self.hooks,
+314.         )
+315.         return p
+316. 
+317. 
+318. class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
+319.     """The fully mutable :class:`PreparedRequest <PreparedRequest>` object,
+320.     containing the exact bytes that will be sent to the server.
+321. 
+322.     Instances are generated from a :class:`Request <Request>` object, and
+323.     should not be instantiated manually; doing so may produce undesirable
+324.     effects.
+325. 
+326.     Usage::
+327. 
+328.       >>> import requests
+329.       >>> req = requests.Request('GET', 'https://httpbin.org/get')
+330.       >>> r = req.prepare()
+331.       >>> r
+332.       <PreparedRequest [GET]>
+333. 
+334.       >>> s = requests.Session()
+335.       >>> s.send(r)
+336.       <Response [200]>
+337.     """
+338. 
+339.     def __init__(self):
+340.         #: HTTP verb to send to the server.
+341.         self.method = None
+342.         #: HTTP URL to send the request to.
+343.         self.url = None
+344.         #: dictionary of HTTP headers.
+345.         self.headers = None
+346.         # The `CookieJar` used to create the Cookie header will be stored here
+347.         # after prepare_cookies is called
+348.         self._cookies = None
+349.         #: request body to send to the server.
+350.         self.body = None
+351.         #: dictionary of callback hooks, for internal usage.
+352.         self.hooks = default_hooks()
+353.         #: integer denoting starting position of a readable file-like body.
+354.         self._body_position = None
+355. 
+356.     def prepare(
+357.         self,
+358.         method=None,
+359.         url=None,
+360.         headers=None,
+361.         files=None,
+362.         data=None,
+363.         params=None,
+364.         auth=None,
+365.         cookies=None,
+366.         hooks=None,
+367.         json=None,
+368.     ):
+369.         """Prepares the entire request with the given parameters."""
+370. 
+371.         self.prepare_method(method)
+372.         self.prepare_url(url, params)
+373.         self.prepare_headers(headers)
+374.         self.prepare_cookies(cookies)
+375.         self.prepare_body(data, files, json)
+376.         self.prepare_auth(auth, url)
+377. 
+378.         # Note that prepare_auth must be last to enable authentication schemes
+379.         # such as OAuth to work on a fully prepared request.
+380. 
+381.         # This MUST go after prepare_auth. Authenticators could add a hook
+382.         self.prepare_hooks(hooks)
+383. 
+384.     def __repr__(self):
+385.         return f"<PreparedRequest [{self.method}]>"
+386. 
+387.     def copy(self):
+388.         p = PreparedRequest()
+389.         p.method = self.method
+390.         p.url = self.url
+391.         p.headers = self.headers.copy() if self.headers is not None else None
+392.         p._cookies = _copy_cookie_jar(self._cookies)
+393.         p.body = self.body
+394.         p.hooks = self.hooks
+395.         p._body_position = self._body_position
+396.         return p
+397. 
+398.     def prepare_method(self, method):
+399.         """Prepares the given HTTP method."""
+400.         self.method = method
+401.         if self.method is not None:
+402.             self.method = to_native_string(self.method.upper())
+403. 
+404.     @staticmethod
+405.     def _get_idna_encoded_host(host):
+406.         import idna
+407. 
+408.         try:
+409.             host = idna.encode(host, uts46=True).decode("utf-8")
+410.         except idna.IDNAError:
+411.             raise UnicodeError
+412.         return host
+413. 
+414.     def prepare_url(self, url, params):
+415.         """Prepares the given HTTP URL."""
+416.         #: Accept objects that have string representations.
+417.         #: We're unable to blindly call unicode/str functions
+418.         #: as this will include the bytestring indicator (b'')
+419.         #: on python 3.x.
+420.         #: https://github.com/psf/requests/pull/2238
+421.         if isinstance(url, bytes):
+422.             url = url.decode("utf8")
+423.         else:
+424.             url = str(url)
+425. 
+426.         # Remove leading whitespaces from url
+427.         url = url.lstrip()
+428. 
+429.         # Don't do any URL preparation for non-HTTP schemes like `mailto`,
+430.         # `data` etc to work around exceptions from `url_parse`, which
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py.**
+
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py (lines 150-240)
+
+<details>
+<summary>91 lines</summary>
+
+```
+150.         elif isinstance(data, basestring):
+151.             raise ValueError("Data must not be a string.")
+152. 
+153.         new_fields = []
+154.         fields = to_key_val_list(data or {})
+155.         files = to_key_val_list(files or {})
+156. 
+157.         for field, val in fields:
+158.             if isinstance(val, basestring) or not hasattr(val, "__iter__"):
+159.                 val = [val]
+160.             for v in val:
+161.                 if v is not None:
+162.                     # Don't call str() on bytestrings: in Py3 it all goes wrong.
+163.                     if not isinstance(v, bytes):
+164.                         v = str(v)
+165. 
+166.                     new_fields.append(
+167.                         (
+168.                             field.decode("utf-8")
+169.                             if isinstance(field, bytes)
+170.                             else field,
+171.                             v.encode("utf-8") if isinstance(v, str) else v,
+172.                         )
+173.                     )
+174. 
+175.         for k, v in files:
+176.             # support for explicit filename
+177.             ft = None
+178.             fh = None
+179.             if isinstance(v, (tuple, list)):
+180.                 if len(v) == 2:
+181.                     fn, fp = v
+182.                 elif len(v) == 3:
+183.                     fn, fp, ft = v
+184.                 else:
+185.                     fn, fp, ft, fh = v
+186.             else:
+187.                 fn = guess_filename(v) or k
+188.                 fp = v
+189. 
+190.             if isinstance(fp, (str, bytes, bytearray)):
+191.                 fdata = fp
+192.             elif hasattr(fp, "read"):
+193.                 fdata = fp.read()
+194.             elif fp is None:
+195.                 continue
+196.             else:
+197.                 fdata = fp
+198. 
+199.             rf = RequestField(name=k, data=fdata, filename=fn, headers=fh)
+200.             rf.make_multipart(content_type=ft)
+201.             new_fields.append(rf)
+202. 
+203.         body, content_type = encode_multipart_formdata(new_fields)
+204. 
+205.         return body, content_type
+206. 
+207. 
+208. class RequestHooksMixin:
+209.     def register_hook(self, event, hook):
+210.         """Properly register a hook."""
+211. 
+212.         if event not in self.hooks:
+213.             raise ValueError(f'Unsupported event specified, with event name "{event}"')
+214. 
+215.         if not validate_hook_event(event):
+216.             raise ValueError(f'Unrecognized hook event: "{event}"')
+217. 
+218.         if isinstance(hook, Callable):
+219.             self.hooks[event].append(hook)
+220.         elif hasattr(hook, "__iter__"):
+221.             self.hooks[event].extend(h for h in hook if isinstance(h, Callable))
+222. 
+223.     def deregister_hook(self, event, hook):
+224.         """Deregister a previously registered hook.
+225.         Returns True if the hook existed, False if not.
+226.         """
+227. 
+228.         try:
+229.             self.hooks[event].remove(hook)
+230.             return True
+231.         except ValueError:
+232.             return False
+233. 
+234. 
+235. class Request(RequestHooksMixin):
+236.     """A user-created :class:`Request <Request>` object.
+237. 
+238.     Used to prepare a :class:`PreparedRequest <PreparedRequest>`, which is sent to the server.
+239. 
+240.     :param method: HTTP method to use.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "validate_hook_event\\(|HOOKS\\b|pre_request",
+  "path": "/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests",
+  "output_mode": "content",
+  "glob": "*.py",
+  "n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>12 lines</summary>
+
+```
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:``pre_request``:
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:HOOKS = ["response", "pre_request"]
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:    return {event: [] for event in HOOKS}
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:def validate_hook_event(event):
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py:    return event in HOOKS
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:from .hooks import HOOKS, default_hooks, dispatch_hook
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:    rather than just 'response' so that pre_request hooks are also merged.
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        session_hooks.get(event) == [] for event in HOOKS
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        request_hooks.get(event) == [] for event in HOOKS
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        # Dispatch pre_request hooks, allowing last-minute inspection or
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py:        request = dispatch_hook("pre_request", hooks, request, **kwargs)
+/tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py:        if not validate_hook_event(event):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### 💬 Copilot
+
+I found the regression: the new `pre_request` hook leaked into the default public hooks shape. I’m restoring the old contract while keeping the new hook usable.
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### ✅ `sql`
+
+**Advance hook todo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Advance hook todo",
+  "query": "UPDATE todos SET status = 'done', updated_at = CURRENT_TIMESTAMP WHERE id = 'inspect-hooks';\nUPDATE todos SET status = 'in_progress', updated_at = CURRENT_TIMESTAMP WHERE id = 'patch-hooks';"
+}
+```
+
+</details>
+
+<details>
+<summary>5 lines</summary>
+
+```
+Executed 2 statement(s):
+
+1. UPDATE
+   1 row(s) updated.
+
+2. UPDATE
+   1 row(s) updated.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 24s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py\n@@\n-HOOKS = [\"response\", \"pre_request\"]\n+HOOKS = [\"response\", \"pre_request\"]\n+DEFAULT_HOOKS = [\"response\"]\n@@\n def default_hooks():\n-    return {event: [] for event in HOOKS}\n+    return {event: [] for event in DEFAULT_HOOKS}\n*** Update File: /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py\n@@\n     def register_hook(self, event, hook):\n         \"\"\"Properly register a hook.\"\"\"\n \n-        if event not in self.hooks:\n-            raise ValueError(f'Unsupported event specified, with event name \"{event}\"')\n-\n         if not validate_hook_event(event):\n             raise ValueError(f'Unrecognized hook event: \"{event}\"')\n \n+        if event not in self.hooks:\n+            self.hooks[event] = []\n+\n         if isinstance(hook, Callable):\n             self.hooks[event].append(hook)\n         elif hasattr(hook, \"__iter__\"):\n             self.hooks[event].extend(h for h in hook if isinstance(h, Callable))\n*** Update File: /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py\n@@\n     \"\"\"\n     if session_hooks is None or all(\n-        session_hooks.get(event) == [] for event in HOOKS\n+        session_hooks.get(event, []) == [] for event in HOOKS\n     ):\n         return request_hooks\n \n     if request_hooks is None or all(\n-        request_hooks.get(event) == [] for event in HOOKS\n+        request_hooks.get(event, []) == [] for event in HOOKS\n     ):\n         return session_hooks\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 3 file(s): /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/hooks.py, /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/models.py, /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo/src/requests/sessions.py
+```
+
+
+---
+
+<sub>⏱️ 1m 32s</sub>
+
+### 💬 Copilot
+
+The compatibility fix is in; I’m running the hook suite now.
+
+---
+
+<sub>⏱️ 1m 32s</sub>
+
+### ✅ `sql`
+
+**Start validation todo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Start validation todo",
+  "query": "UPDATE todos SET status = 'done', updated_at = CURRENT_TIMESTAMP WHERE id = 'patch-hooks';\nUPDATE todos SET status = 'in_progress', updated_at = CURRENT_TIMESTAMP WHERE id = 'validate-fix';"
+}
+```
+
+</details>
+
+<details>
+<summary>5 lines</summary>
+
+```
+Executed 2 statement(s):
+
+1. UPDATE
+   1 row(s) updated.
+
+2. UPDATE
+   1 row(s) updated.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 33s</sub>
+
+### ✅ `bash`
+
+**Run hook tests in container**
+
+$ docker exec bugbash-8d04ef90 bash -lc 'cd /repo && python3 -m pytest tests/test_hooks.py -xvs'
+
+<details>
+<summary>12 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 3 items
+
+tests/test_hooks.py::test_hooks[hook-ata] PASSED
+tests/test_hooks.py::test_hooks[hooks_list1-ta] PASSED
+tests/test_hooks.py::test_default_hooks PASSED
+
+============================== 3 passed in 0.02s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 45s</sub>
+
+### ✅ `bash`
+
+**Run all hook-related tests**
+
+$ docker exec bugbash-8d04ef90 bash -lc 'cd /repo && python3 -m pytest -q -k hook'
+
+```
+........                                                                 [100%]
+8 passed, 611 deselected in 1.00s
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 51s</sub>
+
+### ✅ `sql`
+
+**Complete validation todo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Complete validation todo",
+  "query": "UPDATE todos SET status = 'done', updated_at = CURRENT_TIMESTAMP WHERE id = 'validate-fix';\nSELECT id, status FROM todos ORDER BY id;"
+}
+```
+
+</details>
+
+<details>
+<summary>10 lines</summary>
+
+```
+Executed 2 statement(s):
+
+1. UPDATE
+   1 row(s) updated.
+
+2. SELECT
+   3 row(s) returned:
+   
+   | id | status |
+   | --- | --- |
+   | inspect-hooks | done |
+   | patch-hooks | done |
+   | validate-fix | done |
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 52s</sub>
+
+### ✅ `bash`
+
+**Show final hook patch diff**
+
+$ cd /tmp/bugbash_feature-requests-pre_request_hooks-api_contract-d0a98219_goldeneye_wwp44w28/repo && git --no-pager diff -- src/requests/hooks.py src/requests/models.py src/requests/sessions.py
+
+<details>
+<summary>48 lines</summary>
+
+```diff
+diff --git a/src/requests/hooks.py b/src/requests/hooks.py
+index a54a076..aada159 100644
+--- a/src/requests/hooks.py
++++ b/src/requests/hooks.py
+@@ -15,10 +15,11 @@ Available hooks:
+ """
+ 
+ HOOKS = ["response", "pre_request"]
++DEFAULT_HOOKS = ["response"]
+ 
+ 
+ def default_hooks():
+-    return {event: [] for event in HOOKS}
++    return {event: [] for event in DEFAULT_HOOKS}
+ 
+ 
+ def validate_hook_event(event):
+diff --git a/src/requests/models.py b/src/requests/models.py
+index b422cd4..a8907ae 100644
+--- a/src/requests/models.py
++++ b/src/requests/models.py
+@@ -209,12 +209,12 @@ class RequestHooksMixin:
+     def register_hook(self, event, hook):
+         """Properly register a hook."""
+ 
+-        if event not in self.hooks:
+-            raise ValueError(f'Unsupported event specified, with event name "{event}"')
+-
+         if not validate_hook_event(event):
+             raise ValueError(f'Unrecognized hook event: "{event}"')
+ 
++        if event not in self.hooks:
++            self.hooks[event] = []
++
+         if isinstance(hook, Callable):
+             self.hooks[event].append(hook)
+         elif hasattr(hook, "__iter__"):
+diff --git a/src/requests/sessions.py b/src/requests/sessions.py
+index 0f885bf..60d10ec 100644
+--- a/src/requests/sessions.py
++++ b/src/requests/sessions.py
+@@ -97,12 +97,12 @@ def merge_hooks(request_hooks, session_hooks, dict_class=OrderedDict):
+     rather than just 'response' so that pre_request hooks are also merged.
+     """
+     if session_hooks is None or all(
+-        session_hooks.get(event) == [] for event in HOOKS
++        session_hooks.get(event, []) == [] for event in HOOKS
+     ):
+         return request_hooks
+ 
+     if request_hooks is None or all(
+-        request_hooks.get(event) == [] for event in HOOKS
++        request_hooks.get(event, []) == [] for event in HOOKS
+     ):
+         return session_hooks
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 58s</sub>
+
+### 💬 Copilot
+
+**Fixed.** The default hooks contract is back to the legacy shape, so `default_hooks()` again returns only `{"response": []}`. The newer `pre_request` hook still works when explicitly used, but it no longer appears by default or breaks equality checks in middleware.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
