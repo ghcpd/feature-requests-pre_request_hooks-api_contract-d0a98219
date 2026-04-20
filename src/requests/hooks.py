@@ -15,10 +15,11 @@ Available hooks:
 """
 
 HOOKS = ["response", "pre_request"]
+DEFAULT_HOOKS = ("response",)
 
 
 def default_hooks():
-    return {event: [] for event in HOOKS}
+    return {event: [] for event in DEFAULT_HOOKS}
 
 
 def validate_hook_event(event):
